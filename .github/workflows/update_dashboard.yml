@@ -1,0 +1,46 @@
+name: Update Kobo Dashboard
+
+on:
+  schedule:
+    # 台灣時間 05:55、11:55、17:55 (UTC 21:55, 03:55, 09:55)
+    - cron: '55 21,3,9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Noto CJK Chinese Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate Kobo Dashboard PNG
+        env:
+          CITY_NAME: "新北市土城區"
+          LAT: "24.9722"
+          LON: "121.4433"
+          OUTPUT_PATH: "dashboard.png"
+        run: python3 generate_dashboard.py
+
+      - name: Commit updated dashboard.png
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dashboard.png
+          git diff --staged --quiet || git commit -m "Update dashboard $(date +'%Y-%m-%d %H:%M')"
+          git push
