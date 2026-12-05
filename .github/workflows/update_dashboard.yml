@@ -1,9 +1,9 @@
 name: Update Kobo Dashboard
 
 on:
-  schedule:
+  # schedule:
     # 台灣時間 05:55、11:55、17:55 (UTC 21:55, 03:55, 09:55)
-    - cron: '55 21,3,9 * * *'
+    # - cron: '55 21,3,9 * * *'
   workflow_dispatch:
 
 permissions:
